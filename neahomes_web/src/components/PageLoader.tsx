@@ -1,38 +1,38 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import NeaLogo from './NeaLogo';
+import LoaderScreen from './LoaderScreen';
 
 /** Tiempo máximo de espera: si una imagen no llega, la página se muestra igualmente. */
 const MAX_WAIT_MS = 15000;
 const FADE_MS = 600;
 
 /**
- * Tapa la página con una pantalla de «Cargando» hasta que todas las imágenes de su contenido
+ * Tapa la página con una pantalla de «Cargando» hasta que las imágenes de su contenido
  * están descargadas (o fallan), y entonces la muestra con un fundido.
- * Las imágenes de dentro deben cargarse con loading="eager": las «lazy» no se descargan mientras están tapadas.
+ * Espera a las imágenes «eager» y a las «lazy» que caen en la primera pantalla
+ * (las lazy de más abajo no se descargan hasta hacer scroll, así que no se esperan).
  */
 export default function PageLoader({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
     const host = ref.current;
     if (!host) return;
-    const imgs = Array.from(host.querySelectorAll('img'));
+    const imgs = Array.from(host.querySelectorAll('img')).filter(
+      (img) => img.loading !== 'lazy' || img.getBoundingClientRect().top < window.innerHeight,
+    );
     let loaded = 0;
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
-      setProgress(1);
       setReady(true);
     };
     const step = () => {
       loaded += 1;
-      setProgress(imgs.length ? loaded / imgs.length : 1);
       if (loaded >= imgs.length) finish();
     };
     if (imgs.length === 0) finish();
@@ -71,17 +71,7 @@ export default function PageLoader({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {!gone && (
-        <div className={`page-loader${ready ? ' is-done' : ''}`} role="status" aria-live="polite" aria-busy={!ready}>
-          <div className="page-loader-box">
-            <NeaLogo className="page-loader-logo" strokePx={1.8} homesScale={1.3} />
-            <span className="page-loader-text">Cargando</span>
-            <span className="page-loader-bar" aria-hidden>
-              <span style={{ transform: `scaleX(${Math.max(0.06, progress)})` }} />
-            </span>
-          </div>
-        </div>
-      )}
+      {!gone && <LoaderScreen done={ready} />}
       <noscript>
         <style>{'.page-loader{display:none!important}.page-content{opacity:1!important}'}</style>
       </noscript>

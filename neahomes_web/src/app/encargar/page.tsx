@@ -1,4 +1,5 @@
 import Configurator from '@/components/Configurator';
+import PageLoader from '@/components/PageLoader';
 import { getCatalog, getConditions, getToken } from '@/lib/odoo';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ export default async function EncargarPage({ searchParams }: Props) {
   }
   const num = (v?: string) => (v ? Number(v) : undefined);
   return (
+    <PageLoader>
     <Configurator
       catalog={catalog}
       loggedIn={Boolean(token)}
@@ -28,5 +30,6 @@ export default async function EncargarPage({ searchParams }: Props) {
         acabado_id: num(params.acabado),
       }}
     />
+    </PageLoader>
   );
 }
