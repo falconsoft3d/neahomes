@@ -149,21 +149,11 @@ button {
   justify-self: start;
 }
 
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
+.logo-mark {
+  display: block;
+  height: 42px;
+  width: auto;
   color: var(--text);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: 0.04em;
-}
-
-.logo-text small {
-  font-size: 8px;
-  letter-spacing: 0.42em;
-  font-weight: 500;
-  margin-top: 2px;
 }
 
 .header-nav {
@@ -324,14 +314,14 @@ button {
 }
 
 /* --------------------------------------------------------------- carrusel */
+/* Al estilo Tesla: más bajo que la pantalla, título arriba, paso lateral entre slides. */
 .carousel {
   position: relative;
-  height: calc(100vh - var(--header-h));
-  min-height: 520px;
-  max-height: 900px;
+  height: clamp(460px, 72vh, 760px);
   overflow: hidden;
   background: var(--soft);
   color: #fff;
+  touch-action: pan-y;
 }
 
 .carousel.theme-oscuro {
@@ -341,12 +331,8 @@ button {
 .carousel-slide {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.8s var(--ease);
-}
-
-.carousel-slide.is-active {
-  opacity: 1;
+  transition: transform 0.9s var(--ease);
+  will-change: transform;
 }
 
 .carousel-slide img {
@@ -354,6 +340,13 @@ button {
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: scale(1.04);
+  transition: transform 6.5s linear;
+}
+
+/* Acercamiento muy lento de la foto activa, como en los vídeos de portada */
+.carousel-slide.is-active img {
+  transform: scale(1);
 }
 
 /* Degradado suave arriba para que el texto se lea sobre cualquier foto. */
@@ -362,25 +355,31 @@ button {
   position: absolute;
   inset: 0 0 auto;
   height: 45%;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0));
+  pointer-events: none;
 }
 
 .carousel-copy {
   position: relative;
   z-index: 2;
-  padding: 9vh 24px 0;
+  padding: 7vh 24px 0;
   text-align: center;
-  animation: house-fade 0.6s var(--ease);
+}
+
+.carousel-text {
+  animation: nea-rise 0.8s var(--ease) both;
 }
 
 .carousel-copy h1 {
-  font-size: clamp(34px, 5vw, 52px);
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 600;
   line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 .carousel-copy p {
-  margin-top: 8px;
-  font-size: 17px;
+  margin-top: 6px;
+  font-size: 15px;
 }
 
 .carousel-actions {
@@ -388,7 +387,8 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 24px;
+  animation: nea-rise 0.8s var(--ease) 0.12s both;
 }
 
 .btn-white {
@@ -405,13 +405,13 @@ button {
   z-index: 3;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border: 0;
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.6);
   color: var(--text);
   cursor: pointer;
   opacity: 0;
@@ -428,42 +428,336 @@ button {
 }
 
 .carousel-arrow.prev {
-  left: 48px;
+  left: 24px;
 }
 
 .carousel-arrow.next {
-  right: 48px;
+  right: 24px;
 }
 
 .carousel-dots {
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: 24px;
+  bottom: 18px;
   transform: translateX(-50%);
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .carousel-dots button {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.5);
   cursor: pointer;
-  transition: background-color 0.3s var(--ease);
+  transition: background-color 0.3s var(--ease), transform 0.3s var(--ease);
 }
 
 .carousel-dots button.is-active {
   background: #fff;
+  transform: scale(1.15);
 }
 
 .carousel-arrow:focus-visible,
 .carousel-dots button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@keyframes nea-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------ modelos (tarjetas) */
+.models {
+  position: relative;
+}
+
+.models-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 4px;
+  padding: 0 4px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.models-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dos tarjetas a la vista y un asomo de la siguiente, como en Tesla */
+.model-card {
+  position: relative;
+  flex: 0 0 calc((100% - 16px) / 2.08);
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: #1c1f24;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+.models.is-visible .model-card {
+  opacity: 1;
+  transform: none;
+}
+
+.model-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+
+.model-card:hover img.model-card-img {
+  transform: scale(1.035);
+}
+
+/* Degradado abajo y arriba para leer el texto sobre la foto */
+.model-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0) 58%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 22%);
+  pointer-events: none;
+}
+
+.model-card.no-photo {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.model-card.no-photo::after {
+  display: none;
+}
+
+.model-card.no-photo .model-card-img {
+  object-fit: contain;
+  padding: 32px 48px 120px;
+}
+
+.model-card-label {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.model-card-body {
+  position: absolute;
+  z-index: 1;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+}
+
+.model-card-body h3 {
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.model-card-body p {
+  margin-top: 4px;
+  font-size: 14px;
+  opacity: 0.92;
+}
+
+.model-card-body p strong {
+  font-weight: 600;
+}
+
+.model-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.model-card-actions .btn {
+  min-width: 140px;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.model-card.no-photo .btn-white {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.models-arrow {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 14px);
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text);
+  cursor: pointer;
+  transition: opacity 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+
+.models-arrow:hover {
+  background: #fff;
+}
+
+.models-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.models-arrow.prev {
+  left: 16px;
+}
+
+.models-arrow.next {
+  right: 16px;
+}
+
+.models-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.models-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c9cacc;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.models-dots button.is-active {
+  background: var(--text);
+  transform: scale(1.15);
+}
+
+.models-arrow:focus-visible,
+.models-dots button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* La sección de modelos es más ancha que las demás, como el carrusel de Tesla */
+#modelos {
+  max-width: 1480px;
+}
+
+/* -------------------------------------------------------- pantalla de carga */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--text);
+  transition: opacity 0.6s var(--ease), visibility 0s linear 0.6s;
+}
+
+.page-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.page-loader-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.page-loader-logo {
+  width: 170px;
+  height: auto;
+  color: var(--text);
+  animation: nea-pulse 1.4s ease-in-out infinite;
+}
+
+.page-loader-text {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-loader-bar {
+  width: 160px;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.page-loader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left center;
+  transition: transform 0.35s var(--ease);
+}
+
+.page-content {
+  opacity: 0;
+}
+
+.page-content.is-ready {
+  opacity: 1;
+  transition: opacity 0.6s var(--ease);
+}
+
+html.is-page-loading,
+html.is-page-loading body {
+  overflow: hidden;
+}
+
+@keyframes nea-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-slide,
+  .carousel-slide img,
+  .model-card,
+  .model-card-img,
+  .page-loader,
+  .page-content.is-ready {
+    transition: none !important;
+  }
+  .carousel-text,
+  .carousel-actions,
+  .page-loader-logo {
+    animation: none !important;
+  }
 }
 
 /* --------------------------------------------------------------- sections */
@@ -1670,6 +1964,11 @@ dl .total dd {
   color: #c4c6c8;
 }
 
+.blog-cover-logo {
+  width: min(42%, 220px);
+  height: auto;
+}
+
 .blog-card-body {
   padding: 20px 24px 24px;
   display: flex;
@@ -2663,18 +2962,86 @@ dl .total dd {
     padding: 6px 8px;
   }
 
+  /* Móvil: foto en vertical, título arriba y botones abajo, como la web de Tesla */
   .carousel {
-    min-height: 560px;
+    height: calc(100svh - var(--header-h) - 64px);
+    min-height: 520px;
+    max-height: 780px;
   }
 
   .carousel-arrow {
     display: none;
   }
 
+  .carousel-copy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 9vh 24px 52px;
+  }
+
+  .carousel-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
   .carousel-actions .btn {
     min-width: 0;
     width: 100%;
-    max-width: 320px;
+  }
+
+  .carousel-dots {
+    bottom: 20px;
+  }
+
+  #modelos {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  #modelos .section-head,
+  #modelos .credit-note {
+    padding: 0 16px;
+  }
+
+  .models-track {
+    gap: 12px;
+    padding: 0 16px 4px;
+    scroll-padding: 0 16px;
+  }
+
+  /* Una tarjeta en vertical con asomo de la siguiente */
+  .model-card {
+    flex-basis: 86%;
+    aspect-ratio: 4 / 5;
+  }
+
+  .model-card-label {
+    top: 18px;
+    left: 20px;
+  }
+
+  .model-card-body {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .model-card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .model-card-actions .btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .models-arrow {
+    display: none;
   }
 
   .hero {

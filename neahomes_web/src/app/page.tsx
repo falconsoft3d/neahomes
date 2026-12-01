@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import HouseIllustration from '@/components/HouseIllustration';
 import HeroCarousel from '@/components/HeroCarousel';
-import ModeloPhoto from '@/components/ModeloPhoto';
+import ModelsCarousel from '@/components/ModelsCarousel';
+import PageLoader from '@/components/PageLoader';
 import { getCatalog, getSlides } from '@/lib/odoo';
 import { CREDIT_NOTE, defaultCredit, formatMonths, formatPercent, monthlyPayment } from '@/lib/credit';
 import { deliveryFrom, formatMoney, formatPrice } from '@/lib/format';
@@ -27,7 +28,7 @@ export default async function Home() {
   const acabado = catalog?.acabados[0];
 
   return (
-    <>
+    <PageLoader>
       {/* Con slides configurados en Odoo (NeaHomes > Web > Carrusel) la portada es un carrusel. */}
       {slides.length > 0 ? (
         <HeroCarousel slides={slides} />
@@ -57,24 +58,18 @@ export default async function Home() {
             <h2>Un modelo para cada forma de vivir</h2>
             <p>Todos personalizables. Elige el tuyo y configúralo a tu medida.</p>
           </div>
-          <div className="cards">
-            {catalog.modelos.map((m) => (
-              <article key={m.id} className="card">
-                {m.image_version > 0 ? (
-                  <ModeloPhoto id={m.id} version={m.image_version} alt={m.name} width={800} />
-                ) : (
-                  <HouseIllustration m2={m.m2 || 70} forma="plana" color={acabado?.color} showDimension={false} />
-                )}
-                <div className="card-body">
-                  <h3>{m.name}</h3>
-                  <p>{[m.m2 ? `${m.m2} m²` : '', `Desde ${formatPrice(m.price + extras, cur)}`].filter(Boolean).join(' · ')}</p>
-                  {m.delivery_months > 0 && <p className="card-delivery">{deliveryFrom(m.delivery_months)}</p>}
-                  {credit && <p className="card-monthly">o <strong>{formatMoney(monthly(m.price + extras), cur)}/mes</strong>*</p>}
-                  <Link href={`/encargar?modelo=${m.id}`} className="btn btn-primary btn-sm">Encargar</Link>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ModelsCarousel
+            fallbackColor={acabado?.color}
+            models={catalog.modelos.map((m) => ({
+              id: m.id,
+              name: m.name,
+              imageVersion: m.image_version,
+              m2: m.m2,
+              label: [m.m2 ? `${m.m2} m²` : '', m.delivery_months > 0 ? deliveryFrom(m.delivery_months) : ''].filter(Boolean).join(' · '),
+              price: formatPrice(m.price + extras, cur),
+              monthly: credit ? formatMoney(monthly(m.price + extras), cur) : '',
+            }))}
+          />
           {credit && (
             <p className="fine credit-note">
               * Cuota con «{credit.name}»: TIN {formatPercent(credit.tin)}, TAE {formatPercent(credit.tae)},{' '}
@@ -114,6 +109,6 @@ export default async function Home() {
         ))}
       </section>
 
-    </>
+    </PageLoader>
   );
 }

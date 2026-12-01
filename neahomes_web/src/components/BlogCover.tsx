@@ -1,3 +1,5 @@
+import NeaLogo from './NeaLogo';
+
 type Props = { id: number; version: number; alt: string; width?: number; className?: string };
 
 /** Imagen del artículo (subida en Odoo); si no tiene, un fondo neutro con el logotipo. */
@@ -5,9 +7,7 @@ export default function BlogCover({ id, version, alt, width = 1200, className }:
   if (!version) {
     return (
       <div className={`blog-cover blog-cover-empty${className ? ` ${className}` : ''}`} aria-hidden>
-        <svg viewBox="0 0 32 32" width="40" height="40">
-          <path d="M4 15 16 5l12 10v13h-7v-8h-10v8H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        </svg>
+        <NeaLogo className="blog-cover-logo" strokePx={1.6} homesScale={1.4} />
       </div>
     );
   }
