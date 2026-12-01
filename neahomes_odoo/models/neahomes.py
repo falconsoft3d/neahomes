@@ -53,7 +53,7 @@ class NeahomesModelo(models.Model):
 
     m2 = fields.Integer(string='Metros cuadrados')
     delivery_months = fields.Integer(string='Tiempo de entrega (meses)',
-                                     help='La web muestra «Entrega desde» sumando estos meses a la fecha de hoy. '
+                                     help='La web muestra «Entrega en» sumando estos meses a la fecha de hoy. '
                                           'Déjalo en 0 para no mostrarlo.')
     description = fields.Char(string='Descripción corta')
     image = fields.Image(string='Imagen', max_width=1920, max_height=1920)

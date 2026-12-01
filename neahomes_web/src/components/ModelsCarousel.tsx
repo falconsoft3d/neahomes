@@ -9,7 +9,7 @@ export type ModelCard = {
   name: string;
   imageVersion: number;
   m2: number;
-  /** Etiqueta pequeña arriba a la izquierda, p. ej. «40 m² · Entrega desde abril de 2027». */
+  /** Etiqueta pequeña arriba a la izquierda, p. ej. «40 m² · Entrega en abril de 2027». */
   label: string;
   /** Precio «desde» ya formateado. */
   price: string;
